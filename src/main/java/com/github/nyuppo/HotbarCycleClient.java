@@ -125,7 +125,7 @@ public class HotbarCycleClient implements ClientModInitializer {
         }
 
         if (CONFIG.getPlaySound()) {
-            client.player.level().playPlayerSound(SoundEvents.BOOK_PAGE_TURN, SoundSource.MASTER, 0.5f, 1.5f);
+            client.player.level().playPlayerSound(SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.MASTER, 0.5f, 1.5f);
         }
     }
 
