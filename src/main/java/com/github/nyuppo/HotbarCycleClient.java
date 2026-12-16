@@ -22,61 +22,88 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class HotbarCycleClient implements ClientModInitializer {
-    private static final KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("hotbarcycle", "keybinds"));
-    private static KeyMapping cycleKeyBinding;
-    private static KeyMapping singleCycleKeyBinding;
+public class HotbarCycleClient
+implements ClientModInitializer
+{
+    static private  final KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("hotbarcycle", "keybinds"));
+    static private final KeyMapping keybindCycleSingle        = CreateKeybind("key.hotbarcycle.single_cycle",         InputConstants.KEY_J             );
+    static private final KeyMapping keybindCycleSingleReverse = CreateKeybind("key.hotbarcycle.single_cycle_reverse", InputConstants.UNKNOWN.getValue());
+    static private final KeyMapping keybindCycleWhole         = CreateKeybind("key.hotbarcycle.cycle",                InputConstants.KEY_H             );
+    static private final KeyMapping keybindCycleWholeReverse  = CreateKeybind("key.hotbarcycle.cycle_reverse",        InputConstants.UNKNOWN.getValue());
 
-    private static final HotbarCycleConfig CONFIG;
+    static private final HotbarCycleConfig CONFIG = CreateConfig();
 
-    private static Clicker clicker;
+    static private final Clicker clicker = createClicker();
 
-    public static final Logger LOGGER = LoggerFactory.getLogger("hotbarcycle");
+    static public final Logger LOGGER = LoggerFactory.getLogger("hotbarcycle");
 
-    public static HotbarCycleConfig getConfig() {
+    static public HotbarCycleConfig getConfig() {
         return CONFIG;
     }
 
-    public static KeyMapping getCycleKeyBinding() {
-        return cycleKeyBinding;
+    static public KeyMapping getCycleKeyBinding() {
+        return keybindCycleWhole;
     }
 
-    public static KeyMapping getSingleCycleKeyBinding() {
-        return singleCycleKeyBinding;
+    static public KeyMapping getSingleCycleKeyBinding() {
+        return keybindCycleSingle;
+    }
+
+    static private KeyMapping CreateKeybind(String name, int defaultKey){
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            name,
+            InputConstants.Type.KEYBOARD,
+            defaultKey,
+            category
+        ));
+    }
+
+    static private HotbarCycleConfig CreateConfig() {
+        if (FabricLoader.getInstance().isModLoaded("cloth-config")) {
+            return AutoConfig.register(ClothConfigHotbarCycleConfig.class, GsonConfigSerializer::new).getConfig();
+        } else {
+            return new DefaultHotbarCycleConfig();
+        }
+
+    }
+
+    static private Clicker createClicker() {
+        if (FabricLoader.getInstance().isModLoaded("inventoryprofilesnext")) {
+            LOGGER.info("Inventory Profiles Next was found, switching to compatible clicker!");
+            return new IPNClicker();
+        }
+
+        return new VanillaClicker();
     }
 
     @Override
     public void onInitializeClient() {
-        clicker = getClicker();
-
-        cycleKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.hotbarcycle.cycle",
-                InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_H,
-                category
-        ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (cycleKeyBinding.consumeClick()) {
-                if (client.player != null && !CONFIG.getHoldAndScroll()) {
-                    shiftRows(client, CONFIG.getCycleDirection());
-                }
-            }
-        });
-
-        singleCycleKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.hotbarcycle.single_cycle",
-                InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_J,
-                category
-        ));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (singleCycleKeyBinding.consumeClick()) {
-                if (client.player != null && client.player.getInventory() != null && !CONFIG.getHoldAndScroll()) {
-                    shiftSingle(client, client.player.getInventory().getSelectedSlot(), CONFIG.getCycleDirection());
-                }
-            }
+            TickSingleSlotClick(client, +1, keybindCycleSingle);
+            TickSingleSlotClick(client, -1, keybindCycleSingleReverse);
+            TickWholeRowClick  (client, +1, keybindCycleWhole);
+            TickWholeRowClick  (client, -1, keybindCycleWholeReverse);
         });
     }
+
+    static private void TickWholeRowClick(Minecraft client, int buttonDirection, KeyMapping button){
+        while (button.consumeClick()) {
+            if (client.player != null && !CONFIG.getHoldAndScroll()) {
+                shiftRows(client, buttonDirection*CONFIG.getCycleDirection());
+            }
+        }
+    }
+
+    static private void TickSingleSlotClick(Minecraft client, int buttonDirection, KeyMapping button){
+        while (button.consumeClick()) {
+            if (client.player != null && client.player.getInventory() != null && !CONFIG.getHoldAndScroll()) {
+                shiftSingle(client, client.player.getInventory().getSelectedSlot(), buttonDirection*CONFIG.getCycleDirection());
+            }
+        }
+    }
+
+
+/******************************************************************************/
 
     public enum Direction {
         UP,
@@ -146,15 +173,6 @@ public class HotbarCycleClient implements ClientModInitializer {
         }
     }
 
-    private static Clicker getClicker() {
-        if (FabricLoader.getInstance().isModLoaded("inventoryprofilesnext")) {
-            LOGGER.info("Inventory Profiles Next was found, switching to compatible clicker!");
-            return new IPNClicker();
-        }
-
-        return new VanillaClicker();
-    }
-
     public static boolean isColumnEnabled(int columnIndex) {
         return switch (columnIndex) {
             case 0 -> CONFIG.getEnableColumn0();
@@ -180,14 +198,5 @@ public class HotbarCycleClient implements ClientModInitializer {
             case 0 -> true;
             default -> false;
         };
-    }
-
-    static {
-        if (FabricLoader.getInstance().isModLoaded("cloth-config")) {
-            CONFIG = AutoConfig.register(ClothConfigHotbarCycleConfig.class, GsonConfigSerializer::new).getConfig();
-        } else {
-            CONFIG = new DefaultHotbarCycleConfig();
-        }
-
     }
 }
