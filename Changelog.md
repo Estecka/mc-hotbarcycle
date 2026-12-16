@@ -25,3 +25,5 @@ Takeover by Estecka
 Skipped
 ### 1.2.3
 - Updated for MC 26.4
+## 1.3
+- Added reverse cycling buttons
