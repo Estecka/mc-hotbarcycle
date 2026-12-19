@@ -1,7 +1,9 @@
 {
   "key.category.hotbarcycle.keybinds": "HotbarCycle",
   "key.hotbarcycle.cycle": "Cycle Hotbars",
+  "key.hotbarcycle.cycle_reverse": "Cycle Hotbars (Reversed)",
   "key.hotbarcycle.single_cycle": "Cycle Slot",
+  "key.hotbarcycle.single_cycle_reverse": "Cycle Slot (Reversed)",
 
   "text.autoconfig.hotbarcycle.title": "HotbarCycle Config",
 
