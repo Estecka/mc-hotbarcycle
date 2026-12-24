@@ -26,4 +26,7 @@ Skipped
 ### 1.2.3
 - Updated for MC 26.4
 ## 1.3
+### 1.3.0
 - Added reverse cycling buttons
+### 1.3.1
+- Fixed crash with IPN installed

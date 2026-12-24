@@ -26,6 +26,8 @@ import org.slf4j.LoggerFactory;
 public class HotbarCycleClient
 implements ClientModInitializer
 {
+	static public final Logger LOGGER = LoggerFactory.getLogger("hotbarcycle");
+
 	static private final KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("hotbarcycle", "keybinds"));
 	static private final KeyBinding keybindCycleSingle        = CreateKeybind("key.hotbarcycle.single_cycle",         InputUtil.GLFW_KEY_J           );
 	static private final KeyBinding keybindCycleSingleReverse = CreateKeybind("key.hotbarcycle.single_cycle_reverse", InputUtil.UNKNOWN_KEY.getCode());
@@ -36,7 +38,6 @@ implements ClientModInitializer
 
 	static private final Clicker clicker = createClicker();
 
-	static public final Logger LOGGER = LoggerFactory.getLogger("hotbarcycle");
 
 	static public HotbarCycleConfig getConfig() {
 		return CONFIG;
